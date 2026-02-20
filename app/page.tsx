@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ClockButton } from "@/components/ClockButton";
 import { ComplianceGauge } from "@/components/ComplianceGauge";
-import { PaycheckDisplay } from "@/components/PaycheckDisplay";
+import { PaycheckDisplay } from "../components/PaycheckDisplay";
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { BreakToggle } from "@/components/BreakToggle";
 import { AuthButton } from "@/components/AuthButton";
