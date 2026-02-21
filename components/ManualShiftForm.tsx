@@ -29,7 +29,7 @@ export function ManualShiftForm({ shift, onClose, onSave }: ManualShiftFormProps
         startTime: new Date(startTime).toISOString(),
         endTime: endTime ? new Date(endTime).toISOString() : null,
         breakDuration,
-        hourlyRate: parseFloat(hourlyRate),
+        hourlyRate: Number(hourlyRate),
         isManual: true,
       });
       onClose();

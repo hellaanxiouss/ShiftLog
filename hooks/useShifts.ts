@@ -65,6 +65,41 @@ export function useShifts() {
     }
   };
 
+  const createManualShift = async (params: {
+    startTime: string;
+    endTime?: string | null;
+    hourlyRate: number;
+    workspaceId?: string;
+  }) => {
+    try {
+      const body: Record<string, unknown> = {
+        startTime: params.startTime,
+        isManual: true,
+        isActive: !params.endTime,
+        hourlyRate: params.hourlyRate,
+      };
+      if (params.workspaceId) body.workspaceId = params.workspaceId;
+      if (params.endTime) body.endTime = params.endTime;
+      const response = await fetch("/api/shifts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) {
+        if (response.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to create shift");
+      }
+      await fetchShifts();
+    } catch (err) {
+      throw err;
+    }
+  };
+
   const clockOut = async (shiftId: string) => {
     try {
       const response = await fetch("/api/shifts", {
@@ -143,6 +178,7 @@ export function useShifts() {
     error,
     clockIn,
     clockOut,
+    createManualShift,
     toggleBreak,
     updateBreakDuration,
     refetch: fetchShifts,

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useShifts } from "@/hooks/useShifts";
 import { useTimer } from "@/hooks/useTimer";
 import { useCompliance } from "@/hooks/useCompliance";
+import { emitShiftsUpdated, SHIFTS_UPDATED } from "@/lib/events";
 import { useSettings } from "@/hooks/useSettings";
 import { useWorkspaces } from "@/hooks/useWorkspaces";
 import { formatHms } from "@/lib/utils/calculations";
@@ -15,8 +16,14 @@ interface ClockButtonProps {
 }
 
 export function ClockButton({ isBreakActive = false, setBreakActive }: ClockButtonProps) {
-  const { activeShift, clockIn, clockOut, toggleBreak } = useShifts();
+  const { activeShift, clockIn, clockOut, toggleBreak, refetch } = useShifts();
   const { complianceData } = useCompliance();
+
+  useEffect(() => {
+    const handler = () => refetch();
+    window.addEventListener(SHIFTS_UPDATED, handler);
+    return () => window.removeEventListener(SHIFTS_UPDATED, handler);
+  }, [refetch]);
   const { defaultHourlyRate, defaultWorkspaceId, setDefaultRate } = useSettings();
   const { workspaces } = useWorkspaces();
   const defaultWorkspace = workspaces.find((w) => w.id === defaultWorkspaceId) ?? workspaces[0];
@@ -48,6 +55,7 @@ export function ClockButton({ isBreakActive = false, setBreakActive }: ClockButt
     setIsLoading(true);
     try {
       await clockIn(rate, workspaceIdOverride);
+      emitShiftsUpdated();
       if (saveAsDefault && !rateOverride) {
         try {
           await setDefaultRate(rate);
@@ -69,6 +77,7 @@ export function ClockButton({ isBreakActive = false, setBreakActive }: ClockButt
     setIsLoading(true);
     try {
       await clockOut(activeShift.id);
+      emitShiftsUpdated();
       setBreakActive?.(false);
     } catch (error) {
       alert("Failed to clock out");
@@ -94,6 +103,7 @@ export function ClockButton({ isBreakActive = false, setBreakActive }: ClockButt
     try {
       const totalBreakMinutes = currentBreakDuration + Math.ceil(liveBreakSeconds / 60);
       await toggleBreak(activeShift.id, false, totalBreakMinutes);
+      emitShiftsUpdated();
       setBreakActive?.(false);
     } catch (error) {
       alert("Failed to toggle break");

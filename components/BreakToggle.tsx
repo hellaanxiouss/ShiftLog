@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useShifts } from "@/hooks/useShifts";
+import { SHIFTS_UPDATED } from "@/lib/events";
 import { Coffee } from "lucide-react";
 
 interface BreakToggleProps {
@@ -10,8 +11,14 @@ interface BreakToggleProps {
 }
 
 export function BreakToggle({ isBreakActive, setBreakActive }: BreakToggleProps) {
-  const { activeShift, toggleBreak } = useShifts();
+  const { activeShift, toggleBreak, refetch } = useShifts();
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const handler = () => refetch();
+    window.addEventListener(SHIFTS_UPDATED, handler);
+    return () => window.removeEventListener(SHIFTS_UPDATED, handler);
+  }, [refetch]);
 
   if (!activeShift || isBreakActive) {
     return null;

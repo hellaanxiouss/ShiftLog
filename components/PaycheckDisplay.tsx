@@ -1,16 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { useShifts } from "@/hooks/useShifts";
 import { useCompliance } from "@/hooks/useCompliance";
 import { calculatePaycheck, getProjectedEarnings, formatCurrency } from "@/lib/utils/calculations";
 import { calculateShiftHours } from "@/lib/utils/compliance";
+import { SHIFTS_UPDATED } from "@/lib/events";
 
 export function PaycheckDisplay() {
   const [revealed, setRevealed] = useState(false);
-  const { activeShift, shifts } = useShifts();
-  const { complianceData, loading, error } = useCompliance();
+  const { activeShift, shifts, refetch: refetchShifts } = useShifts();
+  const { complianceData, loading, error, refetch: refetchCompliance } = useCompliance();
+
+  useEffect(() => {
+    const handler = () => {
+      refetchShifts();
+      refetchCompliance();
+    };
+    window.addEventListener(SHIFTS_UPDATED, handler);
+    return () => window.removeEventListener(SHIFTS_UPDATED, handler);
+  }, [refetchShifts, refetchCompliance]);
   const { elapsedHours } = useTimer({
     startTime: activeShift?.startTime || null,
     breakDuration: activeShift?.breakDuration || 0,

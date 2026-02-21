@@ -212,6 +212,7 @@ export async function PATCH(request: NextRequest) {
         breakDuration: body.breakDuration,
         isManual: isManual ?? true,
       };
+      if (endTime != null) updateData.isActive = false;
     }
 
     const { data: updated, error } = await supabase
@@ -267,8 +268,7 @@ export async function DELETE(request: NextRequest) {
       .from("workshifts")
       .delete()
       .eq("id", shiftId)
-      .eq("userId", user.id)
-      .eq("isManual", true);
+      .eq("userId", user.id);
 
     if (error) {
       throw error;

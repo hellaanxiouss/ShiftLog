@@ -1,11 +1,19 @@
 "use client";
 
+import { useEffect } from "react";
 import { useScheduleSummary } from "@/hooks/useSchedule";
 import { formatTime } from "@/lib/utils/calculations";
+import { SHIFTS_UPDATED } from "@/lib/events";
 import Link from "next/link";
 
 export function HoursLeftBlock() {
-  const { summary, loading } = useScheduleSummary();
+  const { summary, loading, refetch } = useScheduleSummary();
+
+  useEffect(() => {
+    const handler = () => refetch();
+    window.addEventListener(SHIFTS_UPDATED, handler);
+    return () => window.removeEventListener(SHIFTS_UPDATED, handler);
+  }, [refetch]);
 
   if (loading) {
     return (

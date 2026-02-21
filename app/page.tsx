@@ -9,8 +9,11 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { BreakToggle } from "@/components/BreakToggle";
 import { AuthButton } from "@/components/AuthButton";
 import { HoursLeftBlock } from "@/components/HoursLeftBlock";
+import { ManualClockEntry } from "@/components/ManualClockEntry";
+import { InactivityLogout } from "@/components/InactivityLogout";
 import { useShifts } from "@/hooks/useShifts";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { SHIFTS_UPDATED } from "@/lib/events";
 
 export default function Home() {
   const { user, loading } = useAuth();
@@ -38,8 +41,14 @@ export default function Home() {
 }
 
 function DashboardContent() {
-  const { activeShift } = useShifts();
+  const { activeShift, refetch: refetchShifts } = useShifts();
   const [isBreakActive, setBreakActive] = useState(false);
+
+  useEffect(() => {
+    const handler = () => refetchShifts();
+    window.addEventListener(SHIFTS_UPDATED, handler);
+    return () => window.removeEventListener(SHIFTS_UPDATED, handler);
+  }, [refetchShifts]);
 
   useEffect(() => {
     if (!activeShift) setBreakActive(false);
@@ -54,10 +63,13 @@ function DashboardContent() {
 
   return (
     <main className="min-h-screen bg-zinc-950">
+      <InactivityLogout />
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         <header className="mb-8 flex justify-between items-start">
           <div>
-            <h1 className="text-4xl font-bold text-zinc-100 mb-2">Constraint</h1>
+            <h1 className="text-4xl font-bold text-zinc-100 mb-2">
+              Constraint
+            </h1>
             <div className="text-zinc-400">{currentDate}</div>
           </div>
           <div className="flex items-center gap-3">
@@ -80,6 +92,10 @@ function DashboardContent() {
             isBreakActive={isBreakActive}
             setBreakActive={setBreakActive}
           />
+        </div>
+
+        <div className="mb-6">
+          <ManualClockEntry />
         </div>
 
         {activeShift && (

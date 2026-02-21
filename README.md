@@ -5,11 +5,13 @@ A Next.js 14+ time-tracking application that enforces a 20-hour weekly work limi
 ## Features
 
 - **20-Hour Weekly Limit**: Automatic tracking and enforcement of weekly work hours
-- **Real-Time Paycheck Estimation**: Live calculation of earnings based on active and completed shifts
+- **Real-Time Paycheck Estimation**: Live calculation of earnings based on active and completed shifts (tap to reveal)
 - **Compliance Engine**: Safety buffer calculations and daily quota suggestions
 - **Kill-Switch**: Auto clock-out after 8 hours to prevent limit overflow
+- **Inactivity Logout**: After 30 minutes of no activity, a warning then automatic sign-out (session security)
 - **Break Management**: Toggle breaks without ending the shift session
-- **Manual Shift Management**: Add, edit, and delete past shifts
+- **Clock In/Out**: Button clock-in or enter start/end times manually; edit and delete any shift
+- **Manual Shift Management**: Add, edit, and delete every shift (button or manual entry)
 - **Default Hourly Rate**: Set a default rate per user for one-click clock-in
 - **Workspaces**: Multiple workspaces with different hourly rates
 - **Schedule Management**: Set recurring weekly schedules and date-specific overrides (CSV upload supported)
@@ -117,7 +119,8 @@ Open [http://localhost:4000](http://localhost:4000) in your browser.
 5. **Clock Out**: Click "Clock Out" when finished
 6. **Monitor Compliance**: View the compliance gauge showing progress toward the 20-hour limit
 7. **Set Schedule**: Go to Schedule to set your weekly work hours and see "hours left today/week"
-8. **Manage Shifts**: Add, edit, or delete manual shifts from the activity feed
+8. **Manage Shifts**: Add, edit, or delete any shift from the activity feed, or use "Enter times" to log by start/end time
+9. **Inactivity**: After 30 minutes with no activity you’ll see a warning, then be logged out if you don’t interact
 
 ## Compliance Engine
 

@@ -1,11 +1,19 @@
 "use client";
 
+import { useEffect } from "react";
 import { useCompliance } from "@/hooks/useCompliance";
 import { WEEKLY_LIMIT } from "@/lib/utils/compliance";
 import { formatTime } from "@/lib/utils/calculations";
+import { SHIFTS_UPDATED } from "@/lib/events";
 
 export function ComplianceGauge() {
-  const { complianceData, loading, error } = useCompliance();
+  const { complianceData, loading, error, refetch } = useCompliance();
+
+  useEffect(() => {
+    const handler = () => refetch();
+    window.addEventListener(SHIFTS_UPDATED, handler);
+    return () => window.removeEventListener(SHIFTS_UPDATED, handler);
+  }, [refetch]);
 
   if (loading) {
     return (

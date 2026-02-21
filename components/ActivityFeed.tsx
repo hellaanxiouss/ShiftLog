@@ -1,16 +1,29 @@
 "use client";
 
+import { useEffect } from "react";
 import { useShifts } from "@/hooks/useShifts";
 import { formatDuration, formatCurrency } from "@/lib/utils/calculations";
 import { WorkShift } from "@/types/shift";
 import { Clock, Edit, Trash2, Plus } from "lucide-react";
 import { useState } from "react";
 import { ManualShiftForm } from "./ManualShiftForm";
+import { emitShiftsUpdated, SHIFTS_UPDATED } from "@/lib/events";
 
 export function ActivityFeed() {
   const { shifts, loading, refetch } = useShifts();
   const [editingShift, setEditingShift] = useState<WorkShift | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
+
+  useEffect(() => {
+    const handler = () => refetch();
+    window.addEventListener(SHIFTS_UPDATED, handler);
+    return () => window.removeEventListener(SHIFTS_UPDATED, handler);
+  }, [refetch]);
+
+  const refreshHoursWorked = async () => {
+    await refetch();
+    emitShiftsUpdated();
+  };
 
   if (loading) {
     return (
@@ -31,27 +44,33 @@ export function ActivityFeed() {
   }
 
   const handleSave = async (shiftData: Partial<WorkShift>) => {
+    const opts = {
+      headers: { "Content-Type": "application/json" } as const,
+      credentials: "include" as const,
+    };
     if (editingShift) {
-      await fetch("/api/shifts", {
+      const res = await fetch("/api/shifts", {
+        ...opts,
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           shiftId: editingShift.id,
           action: "edit",
           ...shiftData,
         }),
       });
+      if (!res.ok) throw new Error("Failed to update shift");
     } else {
-      await fetch("/api/shifts", {
+      const res = await fetch("/api/shifts", {
+        ...opts,
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...shiftData,
           isActive: false,
         }),
       });
+      if (!res.ok) throw new Error("Failed to add shift");
     }
-    await refetch();
+    await refreshHoursWorked();
     setEditingShift(null);
     setShowAddForm(false);
   };
@@ -110,29 +129,31 @@ export function ActivityFeed() {
                     {formatCurrency(earnings)} @ ${shift.hourlyRate}/hr
                   </div>
                 </div>
-                {shift.isManual && (
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setEditingShift(shift)}
-                      className="p-2 text-zinc-400 hover:text-zinc-100 transition-colors"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={async () => {
-                        if (confirm("Delete this shift?")) {
-                          await fetch(`/api/shifts?shiftId=${shift.id}`, {
-                            method: "DELETE",
-                          });
-                          window.location.reload();
-                        }
-                      }}
-                      className="p-2 text-zinc-400 hover:text-rose-400 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setEditingShift(shift)}
+                    className="p-2 text-zinc-400 hover:text-zinc-100 transition-colors"
+                    title="Edit shift"
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={async () => {
+                      if (confirm("Delete this shift?")) {
+                        const res = await fetch(`/api/shifts?shiftId=${shift.id}`, {
+                          method: "DELETE",
+                          credentials: "include",
+                        });
+                        if (res.ok) await refreshHoursWorked();
+                        else alert("Failed to delete shift");
+                      }
+                    }}
+                    className="p-2 text-zinc-400 hover:text-rose-400 transition-colors"
+                    title="Delete shift"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
           );
