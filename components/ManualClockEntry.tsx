@@ -17,7 +17,7 @@ const inputClass =
   "w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-600";
 
 export function ManualClockEntry() {
-  const { activeShift, createManualShift, refetch } = useShifts();
+  const { activeShift, createManualShift, clockOut, refetch } = useShifts();
   const { defaultHourlyRate, defaultWorkspaceId } = useSettings();
   const { workspaces } = useWorkspaces();
   const { complianceData } = useCompliance();
@@ -30,6 +30,7 @@ export function ManualClockEntry() {
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
   const [hourlyRate, setHourlyRate] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [endingShift, setEndingShift] = useState(false);
 
   useEffect(() => {
     const handler = () => refetch();
@@ -96,9 +97,30 @@ export function ManualClockEntry() {
         <span>Enter times</span>
       </div>
       {activeShift && (
-        <p className="text-zinc-500 text-xs mb-3">
-          Active shift above. Log a past shift with start + end below.
-        </p>
+        <div className="mb-4 space-y-2">
+          <p className="text-zinc-500 text-xs">
+            Active shift started {new Date(activeShift.startTime).toLocaleString()}.
+          </p>
+          <button
+            type="button"
+            disabled={endingShift}
+            onClick={async () => {
+              setEndingShift(true);
+              try {
+                await clockOut(activeShift.id);
+                emitShiftsUpdated();
+              } catch {
+                alert("Failed to end shift");
+              } finally {
+                setEndingShift(false);
+              }
+            }}
+            className="w-full bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 font-medium py-2.5 rounded-lg transition-colors disabled:opacity-50 text-sm"
+          >
+            {endingShift ? "Ending..." : "End shift now"}
+          </button>
+          <p className="text-zinc-600 text-xs">Or log a past shift below.</p>
+        </div>
       )}
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

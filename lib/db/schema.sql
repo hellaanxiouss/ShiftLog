@@ -96,8 +96,10 @@ CREATE TABLE IF NOT EXISTS schedule_slots (
   "endMinutes" INTEGER NOT NULL CHECK ("endMinutes" >= 0 AND "endMinutes" <= 1440),
   "createdAt" TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_schedule_slots_user_day ON schedule_slots("userId", "dayOfWeek");
+-- Multiple slots per day allowed: drop unique index if present (migration), then non-unique
+DROP INDEX IF EXISTS idx_schedule_slots_user_day;
 CREATE INDEX IF NOT EXISTS idx_schedule_slots_userId ON schedule_slots("userId");
+CREATE INDEX IF NOT EXISTS idx_schedule_slots_user_day ON schedule_slots("userId", "dayOfWeek");
 ALTER TABLE schedule_slots ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can manage own schedule_slots"
   ON schedule_slots FOR ALL USING (auth.uid() = "userId");

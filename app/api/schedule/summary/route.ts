@@ -74,10 +74,11 @@ export async function GET(request: NextRequest) {
       scheduledHoursToday = slotHours(rosterToday.startMinutes, rosterToday.endMinutes);
     } else {
       const dayOfWeek = new Date(today + "T12:00:00Z").getUTCDay();
-      const daySlot = slots.find((s) => s.dayOfWeek === dayOfWeek);
-      if (daySlot) {
-        scheduledHoursToday = slotHours(daySlot.startMinutes, daySlot.endMinutes);
-      }
+      const daySlots = slots.filter((s) => s.dayOfWeek === dayOfWeek);
+      scheduledHoursToday = daySlots.reduce(
+        (sum, s) => sum + slotHours(s.startMinutes, s.endMinutes),
+        0
+      );
     }
 
     const rosterDates = new Set(rosterWeek.map((r) => r.date));
@@ -90,10 +91,11 @@ export async function GET(request: NextRequest) {
       if (rosterEntry) {
         scheduledHoursWeek += slotHours(rosterEntry.startMinutes, rosterEntry.endMinutes);
       } else {
-        const daySlot = slots.find((s) => s.dayOfWeek === d.getUTCDay());
-        if (daySlot) {
-          scheduledHoursWeek += slotHours(daySlot.startMinutes, daySlot.endMinutes);
-        }
+        const daySlots = slots.filter((s) => s.dayOfWeek === d.getUTCDay());
+        scheduledHoursWeek += daySlots.reduce(
+          (sum, s) => sum + slotHours(s.startMinutes, s.endMinutes),
+          0
+        );
       }
     }
 

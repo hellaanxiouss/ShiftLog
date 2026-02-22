@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await supabase
       .from("schedule_slots")
-      .select("dayOfWeek, startMinutes, endMinutes")
+      .select("id, dayOfWeek, startMinutes, endMinutes")
       .eq("userId", user.id)
       .order("dayOfWeek");
 
@@ -81,7 +81,7 @@ export async function PUT(request: NextRequest) {
 
     const { data, error: fetchError } = await supabase
       .from("schedule_slots")
-      .select("dayOfWeek, startMinutes, endMinutes")
+      .select("id, dayOfWeek, startMinutes, endMinutes")
       .eq("userId", user.id)
       .order("dayOfWeek");
 

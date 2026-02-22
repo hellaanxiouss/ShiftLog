@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 export interface ScheduleSlot {
+  id?: string;
   dayOfWeek: number;
   startMinutes: number;
   endMinutes: number;
